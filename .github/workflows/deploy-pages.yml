@@ -1,0 +1,111 @@
+name: Deploy Telegram Pages (guarded)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  verify-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Validate release-meta.json and index.html integrity
+        run: |
+          python3 - <<'PY'
+          import datetime, hashlib, json, os, re, subprocess, sys
+
+          if not os.path.isfile("index.html"):
+              sys.exit("BLOCKED: index.html отсутствует")
+          if not os.path.isfile("release-meta.json"):
+              sys.exit("BLOCKED: отсутствует release-meta.json — публикуйте только через `npm run release` из origin/main")
+
+          try:
+              meta = json.load(open("release-meta.json", encoding="utf-8"))
+          except Exception as exc:
+              sys.exit(f"BLOCKED: некорректный JSON в release-meta.json: {exc}")
+
+          required = ("version", "game_build", "source_sha", "assist_release_date", "index_sha256", "published_at_utc")
+          for key in required:
+              if not isinstance(meta.get(key), str) or not meta[key].strip():
+                  sys.exit(f"BLOCKED: отсутствует поле {key} в release-meta.json")
+
+          if not re.fullmatch(r"[0-9a-f]{8}", meta["game_build"]):
+              sys.exit(f"BLOCKED: некорректный game_build: {meta['game_build']}")
+          if not re.fullmatch(r"[0-9a-f]{40}", meta["source_sha"]):
+              sys.exit(f"BLOCKED: некорректный source_sha (нужен полный 40-символьный SHA): {meta['source_sha']}")
+          if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", meta["assist_release_date"]):
+              sys.exit(f"BLOCKED: некорректный assist_release_date: {meta['assist_release_date']}")
+          if not re.fullmatch(r"[0-9a-f]{64}", meta["index_sha256"]):
+              sys.exit(f"BLOCKED: некорректный index_sha256: {meta['index_sha256']}")
+
+          try:
+              pub_dt = datetime.datetime.strptime(meta["published_at_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+          except ValueError:
+              sys.exit(f"BLOCKED: некорректный published_at_utc: {meta['published_at_utc']}")
+
+          html_bytes = open("index.html", "rb").read()
+          if len(html_bytes) < 100_000:
+              sys.exit(f"BLOCKED: index.html подозрительно мал ({len(html_bytes)} байт)")
+          actual_sha = hashlib.sha256(html_bytes).hexdigest()
+          if actual_sha != meta["index_sha256"]:
+              sys.exit(
+                  "BLOCKED: SHA-256 файла index.html не совпадает с release-meta.json! "
+                  "Похоже на ручную выкладку в обход `npm run release`. "
+                  f"actual={actual_sha} meta={meta['index_sha256']}"
+              )
+
+          html_head = html_bytes[:256].decode("utf-8", errors="ignore").lstrip().lower()
+          if not html_head.startswith("<!doctype html>"):
+              sys.exit("BLOCKED: index.html не начинается с <!doctype html>")
+          if meta["game_build"].encode("ascii") not in html_bytes:
+              sys.exit(f"BLOCKED: в index.html не найден код сборки {meta['game_build']} из release-meta.json")
+
+          # Проверка монотонности published_at_utc относительно предыдущего коммита (если там был release-meta.json)
+          prev = subprocess.run(["git", "show", "HEAD~1:release-meta.json"], capture_output=True, text=True)
+          if prev.returncode == 0:
+              try:
+                  prev_meta = json.loads(prev.stdout)
+                  prev_dt = datetime.datetime.strptime(prev_meta["published_at_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+                  if actual_sha != prev_meta.get("index_sha256") and pub_dt <= prev_dt:
+                      sys.exit(
+                          f"BLOCKED: published_at_utc ({meta['published_at_utc']}) не новее предыдущего релиза ({prev_meta['published_at_utc']})"
+                      )
+              except Exception as exc:
+                  sys.exit(f"BLOCKED: ошибка сравнения с предыдущим release-meta.json: {exc}")
+
+          print(f"GATE_OK version={meta['version']} build={meta['game_build']} src={meta['source_sha'][:8]} sha256={actual_sha}")
+          PY
+
+      - name: Stage public files only
+        run: |
+          mkdir -p _site
+          cp index.html release-meta.json _site/
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
