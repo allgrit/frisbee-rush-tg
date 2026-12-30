@@ -1,8 +1,8 @@
 {
   "version": "0.1.0",
-  "game_build": "ce3ee86a",
-  "source_sha": "2701ab85bb99bd4ec4bbb0b6aa4adc30e0972e6e",
+  "game_build": "90ab8285",
+  "source_sha": "f37a4e4232038ee44edd8a350e38b7ab7852c0ed",
   "assist_release_date": "2026-12-25",
-  "index_sha256": "3cb5c6b1ae131715569702f787d9afd187027863574f353d6737588c421d49dc",
-  "published_at_utc": "2026-12-30T07:35:31Z"
+  "index_sha256": "96a9b562da32a09d38082b1263820435d32ea93306090846452fc50035bfec7c",
+  "published_at_utc": "2026-12-30T07:52:41Z"
 }
