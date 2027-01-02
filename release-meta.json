@@ -1,15 +1,16 @@
 {
   "version": "0.1.0",
-  "game_build": "ab148342",
-  "source_sha": "0ac2fc5f251da2019a466456a7e9398855a9e067",
+  "game_build": "e2467641",
+  "source_sha": "9eb3c784c33d28079826826f9d8e9b5bde788298",
   "assist_release_date": "2026-12-25",
-  "index_sha256": "b5b769f88f20db05cabda8db514a86463e39f30a54045a08cf7236da4930b8ef",
-  "published_at_utc": "2027-01-02T18:12:21Z",
-  "asset_file": "app.61d944ef.js",
-  "asset_sha256": "61d944ef90f82e8d77afd0f8e751e4c2108b235cc7747cd09d959431c06c8384",
-  "asset_sri": "sha384-IbR8A6V99XES7xfNWPcfcwOtKJnUIsnh/je2yKsOLfA2Rcd6m7pDIW66lNAzIxrI",
-  "mono_sha256": "87d429daf249f8300fe5a935ce3c56dff21916954d0dd2afe3698a856c9557ce",
+  "index_sha256": "de02550389f1f6ac366935f8f585911a0f520cf5e291c99e69cd81350191daea",
+  "published_at_utc": "2027-01-02T18:19:06Z",
+  "asset_file": "app.5b806849.js",
+  "asset_sha256": "5b80684974f71698e25129b4a9b104003c555404a55152b7d3de6f297456d46a",
+  "asset_sri": "sha384-/7b/A2nC2lqi+Piu2iHdOOtYzCUj7fT17ngMJAfRhILi9zJtmdeAwLA+hx/QOiGe",
+  "mono_sha256": "ae6f471c1610ceac49a9dbea1245ec2b0d9e921fcb5e5e27d460cb09dc7d61be",
   "recent_assets": [
+    "app.5b806849.js",
     "app.61d944ef.js",
     "app.783d7924.js"
   ]
