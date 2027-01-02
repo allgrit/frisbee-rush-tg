@@ -1,8 +1,15 @@
 {
   "version": "0.1.0",
-  "game_build": "5f6249f7",
-  "source_sha": "080d9d234dadc6bcb579502c79ffbe470f979775",
+  "game_build": "fcfc66a9",
+  "source_sha": "b41cbeef49fe5a5c39f92a5cb8d2b5942f08cfb6",
   "assist_release_date": "2026-12-25",
-  "index_sha256": "deb41118f16c58f6452aa0bd20208e74a6c9b3a10db87892a1fe263e730fa714",
-  "published_at_utc": "2027-01-02T11:30:35Z"
+  "index_sha256": "e7f6fff83a0244b6ab030457e5c90e6676e5b121b8a0587a5665a2908f00f4f4",
+  "published_at_utc": "2027-01-02T16:44:00Z",
+  "asset_file": "app.783d7924.js",
+  "asset_sha256": "783d792486edf1a1f78fa4d7e63fff70e39be22c464288cf523d1ab19a129829",
+  "asset_sri": "sha384-UQ9vad2SwXUn6l2uGH8crozP1H7lufWjH0n7myVdHFYemfVAj25tm3D/MCCdojrZ",
+  "mono_sha256": "c55e1b9b5483eace64d3e42fc617010d36e4b99fbaa5f3644951e00a462245c6",
+  "recent_assets": [
+    "app.783d7924.js"
+  ]
 }
