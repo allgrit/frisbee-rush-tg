@@ -77,6 +77,21 @@ jobs:
           if meta["game_build"].encode("ascii") not in html_bytes:
               sys.exit(f"BLOCKED: в index.html не найден код сборки {meta['game_build']} из release-meta.json")
 
+          if "asset_file" in meta:
+              asset_file = meta["asset_file"]
+              if not isinstance(asset_file, str) or not re.fullmatch(r"app\.[0-9a-f]{8}\.js", asset_file):
+                  sys.exit(f"BLOCKED: некорректное имя asset_file: {asset_file}")
+              if not os.path.isfile(asset_file):
+                  sys.exit(f"BLOCKED: отсутствует файл бандла {asset_file}")
+              asset_sha = hashlib.sha256(open(asset_file, "rb").read()).hexdigest()
+              if asset_sha != meta.get("asset_sha256"):
+                  sys.exit(f"BLOCKED: SHA-256 файла {asset_file} не совпадает с release-meta.json")
+              if not os.path.isfile("mono.html"):
+                  sys.exit("BLOCKED: отсутствует резервный mono.html")
+              mono_sha = hashlib.sha256(open("mono.html", "rb").read()).hexdigest()
+              if meta.get("mono_sha256") and mono_sha != meta["mono_sha256"]:
+                  sys.exit("BLOCKED: SHA-256 файла mono.html не совпадает с release-meta.json")
+
           # Проверка монотонности published_at_utc относительно предыдущего коммита (если там был release-meta.json)
           prev = subprocess.run(["git", "show", "HEAD~1:release-meta.json"], capture_output=True, text=True)
           if prev.returncode == 0:
@@ -94,9 +109,17 @@ jobs:
           PY
 
       - name: Stage public files only
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir -p _site
           cp index.html release-meta.json _site/
+          if [ -f mono.html ]; then cp mono.html _site/; fi
+          shopt -s nullglob
+          for f in app.[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].js; do
+            cp "$f" _site/
+          done
+          ls -lh _site/
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
